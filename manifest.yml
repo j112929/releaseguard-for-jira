@@ -3,6 +3,7 @@ app:
     name: nodejs24.x
   licensing:
     enabled: true
+  id: ari:cloud:ecosystem::app/2d9f9e48-efaf-4b0d-b93b-2feea3f79e68
 modules:
   jira:projectPage:
     - key: releaseguard-project
