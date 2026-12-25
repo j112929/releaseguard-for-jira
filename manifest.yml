@@ -1,0 +1,31 @@
+app:
+  runtime:
+    name: nodejs24.x
+  licensing:
+    enabled: true
+modules:
+  jira:projectPage:
+    - key: releaseguard-project
+      title: ReleaseGuard
+      resource: dashboard
+      resolver:
+        function: resolver
+  jira:issuePanel:
+    - key: releaseguard-impact
+      icon: resource:dashboard;shield.svg
+      title: ReleaseGuard
+      resource: dashboard
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: dashboard
+    path: static/frontend/dist
+permissions:
+  scopes:
+    - read:jira-work
+  content:
+    styles:
+      - unsafe-inline
