@@ -59,7 +59,7 @@ The smoke command checks the exact Jira site and development installation, queri
 
 ## Licensing and data handling
 
-One Paid via Atlassian edition uses platform trials. Every resolver checks getAppContext().license?.isActive === true before Jira access. Inactive or missing licenses return LICENSE_REQUIRED. A failed lookup returns LICENSE_UNAVAILABLE with retry. Forge API 8.6.1 exposes isActive and active. Atlassian documents isActive as deprecated. Verify the required field on active, trial and inactive installations before shipping. A runtime exposing only active will fail closed. No client switches, billing identifiers or purchase links are used.
+One Paid via Atlassian edition uses platform trials. Every resolver checks the server-side Forge license before Jira access. The current active flag or a legacy isActive flag must be strictly true. Conflicts deny access. Inactive or missing licenses return LICENSE_REQUIRED. A failed lookup returns LICENSE_UNAVAILABLE with retry. Forge API 8.6.1 exposes isActive and active. Atlassian documents isActive as deprecated. Verify the required field on active, trial and inactive installations before shipping. No client switches, billing identifiers or purchase links are used.
 
 The backend uses asUser with read:jira-work for project versions, serverInfo, enhanced JQL search and issue links. Project and issue IDs come from the resolver extension. Version IDs must belong to that project. There is no shared issue cache, persistent issue store, external egress, background job or write access. Diagnostics contain a code, elapsed time and correlation ID. Local CSS and scripts are bundled with the app. Inline styles support graph positioning.
 

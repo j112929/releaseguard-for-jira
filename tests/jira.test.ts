@@ -260,3 +260,25 @@ it("keeps concurrent issue requests isolated when one user loses access", async 
   expect(await denied).toEqual({ error: "FORBIDDEN" });
   expect(allowed).toEqual({ blockedBy: [], blocks: [], count: 0 });
 });
+
+it.each([
+  [{ active: true }, true],
+  [{ active: true, isActive: true }, true],
+  [{ active: false, isActive: true }, false],
+  [{ active: true, isActive: false }, false],
+  [{ active: false }, false],
+] as const)(
+  "checks the Forge runtime flags %j before reading Jira",
+  async (license, allowed) => {
+    const send = vi.fn(async (q: Query) => base(q));
+    const result = await createService(() => ({ license }), send)(
+      "listVersions",
+      scope,
+      { active: true },
+    );
+    expect(send).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    expect(result).toEqual(
+      allowed ? [{ id: "42", name: "Test" }] : { error: "LICENSE_REQUIRED" },
+    );
+  },
+);
