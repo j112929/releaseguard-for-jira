@@ -55,12 +55,7 @@ The smoke command checks the exact Jira site and development installation, queri
 1. Verify the Blocks link type, priority names in src/domain/priorities.ts, site date returned by Jira serverInfo, issue linking and remaining estimates. Use a test version containing four visible open Medium issues A, B, C and D with 2, 3, 5 and 1 hours remaining and no overdue dates. Create Blocks links A → B, A → C, B → D and C → D.
 2. With an active license, check Overview for REVIEW, 30 points, 3 blocked issues and A → C → D at 8 hours. Refresh and verify the timestamp. Test graph zoom, tracing, table links and the risk checklist. The A panel should show B and C directly and 3 unique downstream issues. Confirm a restricted user sees only permitted issues.
 3. In the test fixture add D → A and refresh. Expect one cycle, NO-GO and no duration. Test an empty version and a missing estimate.
-4. On a dedicated inactive development site use DEV_LICENSE=inactive JIRA_SITE=other-dev.atlassian.net npm run deploy:dev for first installation. For a supported existing development upgrade, use the command below after reviewing scope changes. If a license change cannot be applied to that installation, use a separate test site. Check that both surfaces show only the administrator prompt. Restore active access and rerun smoke checks. Test a trial using the CLI's development --license trial option on a separate test installation.
-
-```sh
-npx forge install --environment development --site "$JIRA_SITE" --product Jira --upgrade --license inactive
-npx forge install --environment development --site "$JIRA_SITE" --product Jira --upgrade --license active
-```
+4. Use a fresh development installation on a dedicated test site for inactive-license checks. Run `DEV_LICENSE=inactive JIRA_SITE=other-dev.atlassian.net npm run deploy:dev`. Verify both the project dashboard and issue panel show only the administrator prompt. Check the installation license in Forge before and after testing. Forge CLI 16.2.0 ignores `--license` during upgrades. The script rejects an explicit DEV_LICENSE on an existing installation to avoid reporting a false switch. Keep the primary test site active. Use a separate fresh installation for trial testing.
 
 ## Licensing and data handling
 

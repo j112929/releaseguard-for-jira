@@ -37,6 +37,10 @@ if [[ $mode == development ]]; then
  license=${DEV_LICENSE:-active}
  [[ $license == active || $license == inactive ]] || exit 2
  existing=$(installed)
+ if [[ $existing == yes && -n ${DEV_LICENSE:-} ]]; then
+   echo "DEV_LICENSE only applies to a new installation. Forge upgrades retain the current license." >&2
+   exit 2
+ fi
 fi
 npm ci
 npm run verify
@@ -54,7 +58,7 @@ if [[ $mode == development ]]; then
  if [[ $existing == no ]]; then
    forge install "${args[@]}" --license "$license"
  elif [[ ${UPGRADE:-0} == 1 ]]; then
-   forge install "${args[@]}" --upgrade --license "$license"
+   forge install "${args[@]}" --upgrade
  else
    echo 'Existing installation retained. Review scope changes before UPGRADE=1.'
  fi

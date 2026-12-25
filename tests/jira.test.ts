@@ -171,3 +171,92 @@ it("limits to 500", async () => {
     criticalPath: null,
   });
 });
+
+it("terminates a cyclic impact traversal without counting the root", async () => {
+  const items = jira();
+  items[3].fields.issuelinks.push({
+    type: { name: "Blocks" },
+    outwardIssue: { key: "A-1", id: "1" },
+  });
+  let calls = 0;
+  const service = createService(active, async (q) => {
+    if (q.kind === "issue") return response(items[0]);
+    if (++calls > 2) throw Error("Repeated layer");
+    return response({
+      issues: calls === 1 ? items.slice(1, 3) : items.slice(3),
+    });
+  });
+  expect(await service("getIssueImpact", scope)).toMatchObject({ count: 3 });
+  expect(calls).toBe(2);
+});
+
+it("withholds partial results when downstream access disappears", async () => {
+  const service = createService(active, async (q) =>
+    q.kind === "issue" ? base(q) : response({ issues: [jira()[1]] }),
+  );
+  expect(await service("getIssueImpact", scope)).toEqual({
+    error: "PARTIAL_FAILURE",
+  });
+});
+
+it("recovers from transient throttling, then rejects a malformed page", async () => {
+  let requests = 0;
+  const result = await run(async (q) => {
+    if (++requests === 1) return response({}, 429);
+    return q.kind === "search" ? response({ issues: [null] }) : base(q);
+  });
+  expect(requests).toBe(4);
+  expect(result).toEqual({ error: "PARTIAL_FAILURE" });
+});
+
+it("analyzes a 500-issue chain across five pages", async () => {
+  const fields = jira()[0].fields;
+  const issues = Array.from({ length: 500 }, (_, i) => ({
+    id: String(i + 1),
+    key: "T-" + (i + 1),
+    fields: {
+      ...fields,
+      issuelinks:
+        i === 499
+          ? []
+          : [
+              {
+                type: { name: "Blocks" },
+                outwardIssue: { id: String(i + 2), key: "T-" + (i + 2) },
+              },
+            ],
+    },
+  }));
+  const result = await run(async (q) => {
+    if (q.kind !== "search") return base(q);
+    const start = Number(q.token ?? 0);
+    return response({
+      issues: issues.slice(start, start + 100),
+      nextPageToken: start < 400 ? String(start + 100) : undefined,
+    });
+  });
+  expect(result).toMatchObject({ summary: { total: 500, blocked: 499 } });
+  if (!("graph" in result)) throw Error("Missing graph");
+  expect(result.graph.nodes[0].impact).toBe(499);
+  expect(result.criticalPath?.keys).toHaveLength(500);
+});
+
+it("keeps concurrent issue requests isolated when one user loses access", async () => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const service = createService(active, async (q) => {
+    if (q.kind !== "issue") throw Error("Unexpected traversal");
+    if (q.issue === "1") {
+      await pending;
+      return response({ message: "private" }, 403);
+    }
+    return response({ id: "2", key: "B-1", fields: { issuelinks: [] } });
+  });
+  const denied = service("getIssueImpact", scope, { issue: { id: "2" } });
+  const allowed = await service("getIssueImpact", { issue: { id: "2" } });
+  release();
+  expect(await denied).toEqual({ error: "FORBIDDEN" });
+  expect(allowed).toEqual({ blockedBy: [], blocks: [], count: 0 });
+});

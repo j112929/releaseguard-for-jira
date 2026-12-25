@@ -45,9 +45,14 @@ try {
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await p.goto(url + "?inactive");
-  await see("start a trial");
-  assert.equal(await p.locator("button,select").count(), 0);
+  for (const mode of ["?inactive", "?panel&inactive"]) {
+    await p.goto(url + mode);
+    await see("start a trial");
+    assert.equal(
+      await p.locator("button,select,table,.react-flow__node").count(),
+      0,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Browser smoke passed: dashboard, issue panel, inactive license");
 } finally {
