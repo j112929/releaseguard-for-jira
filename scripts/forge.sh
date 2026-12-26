@@ -11,6 +11,8 @@ case "$mode" in
 esac
 app=$(node scripts/forge.mjs id)
 if [[ $mode == init && -n $app ]]; then echo "Already registered: $app"; exit 0; fi
+forge_bin="$PWD/tools/forge/node_modules/.bin/forge"
+forge(){ "$forge_bin" "$@"; }
 forge --version
 forge whoami
 if [[ $mode == init ]]; then
@@ -43,6 +45,7 @@ if [[ $mode == development ]]; then
  fi
 fi
 npm ci
+npm run setup:forge
 npm run verify
 forge lint
 mkdir -p .deployments

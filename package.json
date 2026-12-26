@@ -12,7 +12,10 @@
     "init:forge": "bash scripts/forge.sh init",
     "deploy:dev": "bash scripts/forge.sh development",
     "smoke:dev": "bash scripts/forge.sh smoke",
-    "deploy:prod": "bash scripts/forge.sh production"
+    "deploy:prod": "bash scripts/forge.sh production",
+    "setup:forge": "node_modules/.bin/pnpm --dir tools/forge install --frozen-lockfile --ignore-scripts && node scripts/check-forge.mjs",
+    "forge": "tools/forge/node_modules/.bin/forge",
+    "audit:all": "npm audit && npm audit --omit=dev && node_modules/.bin/pnpm --dir tools/forge audit"
   },
   "dependencies": {
     "@dagrejs/dagre": "3.1.5",
@@ -25,7 +28,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@forge/cli": "16.2.0",
     "@forge/manifest": "13.11.0",
     "@types/node": "24.19.5",
     "@types/react": "18.3.33",
@@ -33,6 +35,7 @@
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "playwright": "1.66.1",
+    "pnpm": "10.34.10",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",

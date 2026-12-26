@@ -4,10 +4,11 @@ ReleaseGuard gives release owners an advisory decision for a Jira fix version an
 
 ## Local installation
 
-Use Node.js 24 LTS, npm and Bash. The verified toolchain used Node 24.22.3, npm 11.19.1, Forge CLI 16.2.0, Forge API 8.6.1 and the nodejs24.x runtime. Root dependencies and the frontend share one lockfile.
+Use Node.js 24 LTS, npm and Bash. The verified toolchain used Node 24.22.3, npm 11.19.1, Forge CLI 16.2.0, Forge API 8.6.1 and the nodejs24.x runtime. Root dependencies and the frontend share one npm lockfile. Forge CLI uses tools/forge/pnpm-lock.yaml and the project-pinned pnpm installed by npm ci. Run npm run setup:forge before using Forge and npm run audit:all to check both dependency trees.
 
 ```sh
 npm ci
+npm run setup:forge
 # Skip the next command if /usr/bin/chromium or CHROME_PATH is available
 npx playwright install chromium
 npm run verify
@@ -23,8 +24,8 @@ Run typecheck, lint, test or build individually with npm run. Verification runs 
 Use an Atlassian developer account with access to the correct developer space and installation rights on a development site. Use interactive login or inject FORGE_EMAIL and FORGE_API_TOKEN from a CI secret manager. Never put tokens in command arguments, files, screenshots or logs.
 
 ```sh
-npx forge login
-npx forge whoami
+npm run forge -- login
+npm run forge -- whoami
 npm run init:forge
 ```
 
